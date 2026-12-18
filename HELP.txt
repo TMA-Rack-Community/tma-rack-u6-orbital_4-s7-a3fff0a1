@@ -1,0 +1,32 @@
+ORBITAL 4 | Mirrored stochastic CV sequencer
+
+A four-stage pitch sequence, with mirrored pitches, clocked mutations and glide. Each clock rise advances the sequence. The two pitches are reflections around the transpose input, so they move in opposite directions while transposing together.
+
+8 CONTROLS
+A, B, C, D: Pitch of each step in semitones relative to the transpose CV. Values are rounded to the nearest semitone at the next clock edge.
+LENGTH: Round to 1, 2, 3 or 4 active steps, starting at A.
+ORDER: Negative = reverse, zero or positive = forward. Changes apply on the next clock. Reverse runs backwards from the current position.
+MUTATE: Probability 0 to 1 that a new step receives a random chromatic offset of up to +/-7 semitones. This is a per-step deviation, never a permanent edit.
+GLIDE: 0 to 0.5 s, one-pole pitch smoothing time constant; zero jumps immediately. Glide is applied to the relative pitch, not the live transpose input.
+
+8 SOCKETS
+CLOCK: Rising gate above 0.5 advances. Gate length follows input clock.
+RESET: While high, hold step A and suppress mutation. Reset wins over clock.
+TRANSPOSE: Live additive pitch CV; 1 V/oct. A shared centre for both voices.
+MUTATE CV: Adds bipolar probability modulation to MUTATE. Effective probability is limited to 0..1 by the decision rule.
+PITCH: Gliding relative pitch plus transpose.
+MIRROR: Transpose minus gliding relative pitch.
+GATE: Copy of the input clock's high/low state.
+MUT GATE: High for the portion of an incoming gate whose step selected mutation. A selected deviation can be zero; the pulse records the selection.
+
+DEMO - ORBITAL 4 / MIRROR MACHINE
+The free-running 104 BPM clock plays eighth notes and resets at each bar. A slow LFO varies the mutation probability. PITCH drives a low saw voice, MIRROR a higher triangle voice; an envelope opens both, while MUT GATE adds a percussion accent. Scope compares the reflected CVs. MIDI In and MIDI-CV transpose both voices: play a note, and the last note is held even after release. No MIDI is needed for the demo to run. Output is set conservatively; keep monitors low.
+
+TRY THIS
+Set MUTATE=0 and unplug MUTATE CV: the sequence is deterministic. A=0, B=7, C=12, D=3 gives a minor-coloured four-note cell around the transpose note.
+Change LENGTH to 3. Unplug RESET for continuous three-step cycling across the bar.
+Turn ORDER negative to reverse. Sweep GLIDE and compare the two scope traces.
+Reconnect the LFO and raise MUTATE: both voices jump to opposite relative intervals and percussion follows mutation events. Insert two TMA Quantisers after the pitch outputs if you want to constrain chromatic mutations to the live scale; this will quantise the glide too.
+
+TECHNICAL
+Eight controls, eight sockets, 124 VM instructions per sample. State is per instance and resets at init/panic. Note changes are latched on clock edges (or held reset). Random deviations use Rack per-instance RNG and are not stored as a reproducible pattern. No sample assets, native code or external modules required.

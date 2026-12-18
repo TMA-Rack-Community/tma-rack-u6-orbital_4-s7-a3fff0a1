@@ -1,0 +1,15 @@
+state.high = input.clock > 0.5
+state.edge = state.high * (1 - state.prev)
+state.prev = state.high
+state.reset = input.reset > 0.5
+state.len = floor(param.length + 0.5)
+state.step = select(state.reset, 0, select(state.edge, (state.step + state.len + select(param.order < 0, -1, 1)) % state.len, state.step))
+state.chance = param.mutate + input.mut_cv
+state.hit = select(state.reset, 0, select(state.edge, max(state.chance > 0.999999, random() < 2 * state.chance - 1), state.hit))
+state.note = select(state.step < 0.5, param.a, select(state.step < 1.5, param.b, select(state.step < 2.5, param.c, param.d)))
+state.target = select(max(state.edge, state.reset), floor(state.note + state.hit * 7 * random() + 0.5) / 12, state.target)
+state.slide = state.slide + (state.target - state.slide) / max(1, param.glide * sample_rate)
+out.pitch = state.slide + input.transpose
+out.mirror = input.transpose - state.slide
+out.gate = state.high
+out.mutation = state.high * state.hit
